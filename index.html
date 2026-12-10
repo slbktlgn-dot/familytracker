@@ -356,5 +356,13 @@ $('clearBtn').onclick=clearAll;
 
 render();
 </script>
+  <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(error => console.log(error));
+  });
+}
+  </script>
 </body>
 </html>
