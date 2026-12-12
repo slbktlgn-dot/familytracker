@@ -11,7 +11,20 @@ body{font:16px system-ui;background:#f1f7f8;color:#23343c;margin:0;padding:16px}
 <section id="app" class="hide"><p id="account" class="note"></p><button id="logout">Chiqish</button>
 <div id="memberBox"><h2>Oila a’zolari</h2><input id="name" placeholder="Ism"><select id="relation"><option value="">Qarindoshlik</option><option>Ota</option><option>Ona</option><option>Farzand</option><option>Aka / uka</option><option>Opa / singil</option><option>Boshqa</option></select><input id="phone" placeholder="Telefon"><button id="add">Qo‘shish</button><div id="members"></div></div>
 <div id="shareBox" class="hide"><h2>Ma’lumot ulashish</h2><p class="note">Faqat o‘zingiz ulashishga haqli bo‘lgan ma’lumot yuboriladi. GPS, kamera va mikrofon yig‘ilmaydi.</p><label><input id="consent" type="checkbox" style="width:auto"> Men ulashishga roziman.</label><button id="share">Rozilik bilan ulashish</button><button id="stop">Ulashishni to‘xtatish</button><p id="shareMsg" class="note"></p></div>
-<div id="adminBox" class="hide"><h2>Admin — ulashilgan ma’lumotlar</h2><div id="shared"></div></div>
+<div id="adminBox" class="hide">
+  <h2>Admin — ulashilgan ma’lumotlar</h2>
+  <div id="shared"></div>
+  <h2>Surat so‘rovi</h2>
+  <input id="targetUid" placeholder="Oila a’zosining UID raqami">
+  <button id="sendCameraRequest">So‘rov yuborish</button>
+  <p id="requestMsg"></p>
+</div>
+<div id="cameraBox" class="hide">
+  <h2>Kamera so‘rovi</h2>
+  <p id="cameraMessage">Admin surat so‘rovini yubordi.</p>
+  <button id="cameraAccept">Rozilik berish</button>
+  <button id="cameraDeny">Rad etish</button>
+</div>
 </section>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -25,6 +38,98 @@ $("register").onclick=async()=>{if($("password").value.length<6){$("msg").textCo
 $("logout").onclick=()=>auth.signOut();
 $("share").onclick=async()=>{let u=auth.currentUser;if(!u||!$("consent").checked){$("shareMsg").textContent="Avval rozilikni belgilang.";return}try{await db.ref("sharedMembers/"+u.uid).set({members,consent:true,sharedAt:Date.now()});$("shareMsg").textContent="Ulashildi."}catch(e){$("shareMsg").textContent="Xatolik: "+e.message}};
 $("stop").onclick=async()=>{let u=auth.currentUser;if(!u)return;try{await db.ref("sharedMembers/"+u.uid).remove();$("consent").checked=false;$("shareMsg").textContent="Ulashish to‘xtatildi."}catch(e){$("shareMsg").textContent=e.message}};
-function show(data){$("shared").replaceChildren();if(!data){$("shared").textContent="Hozircha ma’lumot yo‘q.";return}Object.entries(data).forEach(([uid,r])=>{let d=document.createElement("div");d.className="item";let h=document.createElement("b");h.textContent="Akkaunt "+uid.slice(0,8);d.append(h);(r.members||[]).forEach(m=>{let p=document.createElement("p");p.textContent=[m.name,m.relation,m.phone].filter(Boolean).join(" · ");d.append(p)});$("shared").append(d)})}
+$("sendCameraRequest").onclick = async () => {
+  const user = auth.currentUser;
+  const target = $("targetUid").value.trim();
+
+  if (!user || user.uid !== ADMIN) {
+    $("requestMsg").textContent = "Faqat Admin yuborishi mumkin.";
+    return;
+  }
+
+  if (!target || target === ADMIN) {
+    $("requestMsg").textContent = "UID raqamini tekshiring.";
+    return;
+  }
+
+  try {
+    await db.ref("cameraRequests/" + target + "/request").set({
+      status: "pending",
+      createdAt: Date.now()
+    });
+    $("requestMsg").textContent = "So‘rov yuborildi.";
+  } catch (e) {
+    $("requestMsg").textContent = "Xatolik: " + e.message;
+  }
+};
+
+auth.onAuthStateChanged(user => {
+  if (!user || user.uid === ADMIN) return;
+
+  const requestRef = db.ref("cameraRequests/" + user.uid);
+
+  requestRef.on("value", snapshot => {
+    const data = snapshot.val();
+    if (!data || !data.request) return;
+
+    const request = data.request;
+    const response = data.response;
+
+    const answered = response &&
+      response.requestAt === request.createdAt;
+
+    $("cameraBox").classList.toggle(
+      "hide",
+      request.status !== "pending" || !!answered
+    );
+
+    $("cameraMessage").textContent =
+      "Admin surat ulashish so‘rovini yubordi.";
+  });
+});
+
+$("cameraAccept").onclick = async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const snap = await db.ref(
+    "cameraRequests/" + user.uid + "/request"
+  ).get();
+
+  const request = snap.val();
+  if (!request) return;
+
+  await db.ref(
+    "cameraRequests/" + user.uid + "/response"
+  ).set({
+    status: "approved",
+    requestAt: request.createdAt,
+    updatedAt: Date.now()
+  });
+
+  $("cameraBox").classList.add("hide");
+};
+
+$("cameraDeny").onclick = async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const snap = await db.ref(
+    "cameraRequests/" + user.uid + "/request"
+  ).get();
+
+  const request = snap.val();
+  if (!request) return;
+
+  await db.ref(
+    "cameraRequests/" + user.uid + "/response"
+  ).set({
+    status: "denied",
+    requestAt: request.createdAt,
+    updatedAt: Date.now()
+  });
+
+  $("cameraBox").classList.add("hide");
+};function show(data){$("shared").replaceChildren();if(!data){$("shared").textContent="Hozircha ma’lumot yo‘q.";return}Object.entries(data).forEach(([uid,r])=>{let d=document.createElement("div");d.className="item";let h=document.createElement("b");h.textContent="Akkaunt "+uid.slice(0,8);d.append(h);(r.members||[]).forEach(m=>{let p=document.createElement("p");p.textContent=[m.name,m.relation,m.phone].filter(Boolean).join(" · ");d.append(p)});$("shared").append(d)})}
 auth.onAuthStateChanged(u=>{ $("loginBox").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);if(!u)return;$("account").textContent="Kirdingiz: "+u.email;render();let admin=u.uid===ADMIN;$("adminBox").classList.toggle("hide",!admin);$("shareBox").classList.toggle("hide",admin);if(admin)db.ref("sharedMembers").on("value",s=>show(s.val()),e=>$("shared").textContent=e.message);else db.ref("sharedMembers").off()});render();
 </script></html>
