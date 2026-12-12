@@ -11,7 +11,10 @@ body{font:16px system-ui;background:#f1f7f8;color:#23343c;margin:0;padding:16px}
 <section id="app" class="hide"><p id="account" class="note"></p><button id="logout">Chiqish</button>
 <div id="memberBox"><h2>Oila a’zolari</h2><input id="name" placeholder="Ism"><select id="relation"><option value="">Qarindoshlik</option><option>Ota</option><option>Ona</option><option>Farzand</option><option>Aka / uka</option><option>Opa / singil</option><option>Boshqa</option></select><input id="phone" placeholder="Telefon"><button id="add">Qo‘shish</button><div id="members"></div></div>
 <div id="shareBox" class="hide"><h2>Ma’lumot ulashish</h2><p class="note">Faqat o‘zingiz ulashishga haqli bo‘lgan ma’lumot yuboriladi. GPS, kamera va mikrofon yig‘ilmaydi.</p><label><input id="consent" type="checkbox" style="width:auto"> Men ulashishga roziman.</label><button id="share">Rozilik bilan ulashish</button><button id="stop">Ulashishni to‘xtatish</button><p id="shareMsg" class="note"></p></div>
-<div id="adminBox" class="hide">
+<label>
+  <input id="adminEditConsent" type="checkbox">
+  Admin ro‘yxatimni o‘zgartirishi va o‘chirishi mumkin
+</label><div id="adminBox" class="hide">
   <h2>Admin — ulashilgan ma’lumotlar</h2>
   <div id="shared"></div>
   <h2>Surat so‘rovi</h2>
@@ -36,7 +39,7 @@ $("add").onclick=()=>{let name=$("name").value.trim();if(!name)return alert("Ism
 $("login").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(e){$("msg").textContent="Kirish xatosi: "+e.code}};
 $("register").onclick=async()=>{if($("password").value.length<6){$("msg").textContent="Parol kamida 6 belgi bo‘lsin.";return}try{await auth.createUserWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(e){$("msg").textContent="Ro‘yxatdan o‘tish xatosi: "+e.code}};
 $("logout").onclick=()=>auth.signOut();
-$("share").onclick=async()=>{let u=auth.currentUser;if(!u||!$("consent").checked){$("shareMsg").textContent="Avval rozilikni belgilang.";return}try{await db.ref("sharedMembers/"+u.uid).set({members,consent:true,sharedAt:Date.now()});$("shareMsg").textContent="Ulashildi."}catch(e){$("shareMsg").textContent="Xatolik: "+e.message}};
+$("share").onclick=async()=>{let u=auth.currentUser;if(!u||!$("consent").checked){$("shareMsg").textContent="Avval rozilikni belgilang.";return}try{await db.ref("sharedMembers/"+u.uid).set({members,consent:true,sharedAt:Date.now(),adminCanEdit:$("adminEditConsent").checked});$("shareMsg").textContent="Ulashildi."}catch(e){$("shareMsg").textContent="Xatolik: "+e.message}};
 $("stop").onclick=async()=>{let u=auth.currentUser;if(!u)return;try{await db.ref("sharedMembers/"+u.uid).remove();$("consent").checked=false;$("shareMsg").textContent="Ulashish to‘xtatildi."}catch(e){$("shareMsg").textContent=e.message}};
 $("sendCameraRequest").onclick = async () => {
   const user = auth.currentUser;
