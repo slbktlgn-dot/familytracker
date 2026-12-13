@@ -1,1 +1,11 @@
-{"name":"FamilyTracker","short_name":"FamilyTracker","start_url":"./","display":"standalone","background_color":"#f1f7f8","theme_color":"#087f75","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "id": "/",
+  "name": "FamilyTracker",
+  "short_name": "FamilyTracker",
+  "description": "Oila a'zolari uchun rozilik asosida kontaktlarni ulashish ilovasi.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f1f9f7",
+  "theme_color": "#087f75"
+}
