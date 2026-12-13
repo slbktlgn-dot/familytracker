@@ -1,138 +1,127 @@
 <!doctype html>
-<html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FamilyTracker 4.0</title>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FamilyTracker 5.0</title>
 <style>
-body{font:16px system-ui;background:#f1f7f8;color:#23343c;margin:0;padding:16px}header,section{max-width:620px;margin:12px auto;background:white;padding:18px;border-radius:16px}header{background:#087f75;color:white}h2{color:#087f75}input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #ccd;border-radius:10px;font:inherit}button{background:#087f75;color:white;border:0;font-weight:bold}.item{padding:10px;border:1px solid #ddd;border-radius:10px;margin:8px 0}.note{font-size:14px;color:#60747b}.hide{display:none!important}
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#f2f7f7;color:#20323a;margin:0;padding:16px}
+header,section{max-width:650px;margin:12px auto;background:white;padding:18px;border-radius:16px}
+header{background:#087f75;color:white}h2{color:#087f75}
+input,select,button{font:inherit;width:100%;min-height:46px;padding:11px;margin:6px 0;border:1px solid #cbd7d9;border-radius:10px}
+input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
+button{background:#087f75;color:white;border:0;font-weight:650}button.secondary{background:#e8f1f1;color:#164a47}button.danger{background:#a93636}
+.hide{display:none!important}.note{font-size:14px;color:#53676d;line-height:1.5}.item{border:1px solid #d8e1e2;border-radius:12px;padding:12px;margin:10px 0}.status{padding:10px;border-radius:10px;background:#eef6f4;white-space:pre-wrap}.consent{padding:12px;background:#f5f6ef;border-radius:10px;margin:10px 0}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 </style>
-<header><h1>💚 FamilyTracker</h1>Oilaviy aloqa va rozilik asosida ulashish</header>
-<section id="loginBox"><h2>Akkauntga kirish</h2><p class="note">Har kim o‘z akkauntidan foydalanadi. Parolni hech kimga yubormang.</p>
-<input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Parol (kamida 6 belgi)">
-<button id="login">Kirish</button><button id="register">Yangi akkaunt yaratish</button><p id="msg" class="note"></p></section>
-<section id="app" class="hide"><p id="account" class="note"></p><button id="logout">Chiqish</button>
-<div id="memberBox"><h2>Oila a’zolari</h2><input id="name" placeholder="Ism"><select id="relation"><option value="">Qarindoshlik</option><option>Ota</option><option>Ona</option><option>Farzand</option><option>Aka / uka</option><option>Opa / singil</option><option>Boshqa</option></select><input id="phone" placeholder="Telefon"><button id="add">Qo‘shish</button><div id="members"></div></div>
-<div id="shareBox" class="hide"><h2>Ma’lumot ulashish</h2><p class="note">Faqat o‘zingiz ulashishga haqli bo‘lgan ma’lumot yuboriladi. GPS, kamera va mikrofon yig‘ilmaydi.</p><label><input id="consent" type="checkbox" style="width:auto"> Men ulashishga roziman.</label><button id="share">Rozilik bilan ulashish</button><button id="stop">Ulashishni to‘xtatish</button><p id="shareMsg" class="note"></p></div>
-<label>
-  <input id="adminEditConsent" type="checkbox">
-  Admin ro‘yxatimni o‘zgartirishi va o‘chirishi mumkin
-</label><div id="adminBox" class="hide">
-  <h2>Admin — ulashilgan ma’lumotlar</h2>
-  <div id="shared"></div>
-  <h2>Surat so‘rovi</h2>
-  <input id="targetUid" placeholder="Oila a’zosining UID raqami">
-  <button id="sendCameraRequest">So‘rov yuborish</button>
-  <p id="requestMsg"></p>
-</div>
-<div id="cameraBox" class="hide">
-  <h2>Kamera so‘rovi</h2>
-  <p id="cameraMessage">Admin surat so‘rovini yubordi.</p>
-  <button id="cameraAccept">Rozilik berish</button>
-  <button id="cameraDeny">Rad etish</button>
-</div>
+</head><body>
+<header><h1>💚 FamilyTracker</h1>Oilaviy kontaktlar — faqat rozilik asosida</header>
+<section id="loginBox"><h2>Akkauntga kirish</h2><p class="note">Har bir oila a’zosi o‘z akkauntidan foydalanadi. Parolingizni hech kimga bermang.</p>
+<label for="email">Email</label><input id="email" type="email"><label for="password">Parol</label><input id="password" type="password">
+<div class="row"><button id="login">Kirish</button><button id="register" class="secondary">Ro‘yxatdan o‘tish</button></div><p id="loginMsg" class="status" aria-live="polite"></p></section>
+<section id="app" class="hide"><p id="account" class="note"></p><button id="logout" class="secondary">Chiqish</button>
+<div id="memberBox"><h2>Oila a’zolari</h2><label for="name">Ism</label><input id="name"><label for="relation">Qarindoshlik</label>
+<select id="relation"><option value="">Tanlang</option><option>Ota</option><option>Ona</option><option>Farzand</option><option>Aka / uka</option><option>Opa / singil</option><option>Boshqa</option></select>
+<label for="phone">Telefon raqami</label><input id="phone" type="tel"><button id="add">Kontakt qo‘shish</button><div id="members"></div></div>
+<div id="shareBox"><h2>Ma’lumot ulashish</h2><p class="note">Faqat o‘zingiz qo‘shgan kontaktlar ulashiladi. Joylashuv, kamera va mikrofon ma’lumotlari yig‘ilmaydi.</p>
+<div class="consent"><label><input id="consent" type="checkbox"> Kontaktlarimni Admin bilan ulashishga roziman.</label></div>
+<div class="consent"><label><input id="adminEditConsent" type="checkbox"> Admin kontaktlarimni tahrirlashi yoki o‘chirishi mumkin.</label></div>
+<button id="share">Rozilikni saqlash va ulashish</button><button id="stop" class="secondary">Ulashishni to‘xtatish</button><p id="shareMsg" class="status" aria-live="polite"></p></div>
+<div id="adminBox" class="hide"><h2>Admin — ulashilgan kontaktlar</h2><p class="note">Faqat rozilik berilgan kontaktlar ko‘rsatiladi. Tahrirlash uchun egasining alohida ruxsati kerak.</p><div id="shared"></div></div>
 </section>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-const cfg={apiKey:"AIzaSyADWYqCbrfJfSjWLch2C9467vpdGhqPzwE",authDomain:"familytracker-a9563.firebaseapp.com",databaseURL:"https://familytracker-a9563-default-rtdb.firebaseio.com",projectId:"familytracker-a9563",storageBucket:"familytracker-a9563.firebasestorage.app",messagingSenderId:"943744653206",appId:"1:943744653206:web:d1e31b18c58d263e2e2fb7"};
-const ADMIN="xRtR6BEAF9Y91vCUr7Yr0gNOY4r2", $=id=>document.getElementById(id),KEY="familytracker_members_v2";
-firebase.initializeApp(cfg);const auth=firebase.auth(),db=firebase.database();let members=[];try{members=JSON.parse(localStorage.getItem(KEY)||"[]")}catch{members=[]}
-function render(){const box=$("members");box.replaceChildren();members.forEach((m,i)=>{let d=document.createElement("div");d.className="item";let t=document.createElement("span");t.textContent=[m.name,m.relation,m.phone].filter(Boolean).join(" · ");d.append(t);let b=document.createElement("button");b.textContent="O‘chirish";b.onclick=()=>{members.splice(i,1);localStorage.setItem(KEY,JSON.stringify(members));render()};d.append(b);box.append(d)})}
-$("add").onclick=()=>{let name=$("name").value.trim();if(!name)return alert("Ism kiriting");members.push({name,relation:$("relation").value,phone:$("phone").value.trim()});localStorage.setItem(KEY,JSON.stringify(members));$("name").value="";$("phone").value="";render()};
-$("login").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(e){$("msg").textContent="Kirish xatosi: "+e.code}};
-$("register").onclick=async()=>{if($("password").value.length<6){$("msg").textContent="Parol kamida 6 belgi bo‘lsin.";return}try{await auth.createUserWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(e){$("msg").textContent="Ro‘yxatdan o‘tish xatosi: "+e.code}};
+const firebaseConfig={
+ apiKey:"AIzaSyADWYqCbrfJfSjWLch2C9467vpdGhqPzwE",
+ authDomain:"familytracker-a9563.firebaseapp.com",
+ databaseURL:"https://familytracker-a9563-default-rtdb.firebaseio.com",
+ projectId:"familytracker-a9563",
+ storageBucket:"familytracker-a9563.firebasestorage.app",
+ messagingSenderId:"943744653206",
+ appId:"1:943744653206:web:d1e31b18c58d263e2e2fb7"
+};
+const ADMIN_UID="xRtR6BEAF9Y91vCUr7Yr0gNOY4r2";
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.database(),$=id=>document.getElementById(id);
+let members=[],ownRef=null,ownCb=null,adminRef=null,adminCb=null;
+function msg(id,s){$(id).textContent=s||""}
+function renderMembers(){
+ const box=$("members");box.replaceChildren();
+ members.forEach((m,i)=>{
+  const d=document.createElement("div");d.className="item";
+  const p=document.createElement("p");p.textContent=[m.name,m.relation,m.phone].filter(Boolean).join(" · ");
+  const b=document.createElement("button");b.className="danger";b.textContent="O‘chirish";
+  b.onclick=async()=>{members.splice(i,1);renderMembers();await saveMembers()};
+  d.append(p,b);box.append(d);
+ });
+}
+async function saveMembers(){
+ try{localStorage.setItem("familytracker_members_v5",JSON.stringify(members))}catch{}
+ const u=auth.currentUser;if(!u||u.uid===ADMIN_UID)return;
+ try{
+  const s=await db.ref("sharedMembers/"+u.uid).get(),r=s.val();
+  if(r&&r.consent===true)await db.ref("sharedMembers/"+u.uid+"/members").set(members);
+ }catch(e){msg("shareMsg","Saqlash xatosi: "+e.message)}
+}
+$("add").onclick=async()=>{
+ const name=$("name").value.trim();if(!name){alert("Ism kiriting.");return}
+ members.push({name,relation:$("relation").value,phone:$("phone").value.trim()});
+ $("name").value="";$("phone").value="";$("relation").value="";renderMembers();await saveMembers();
+};
+$("login").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);msg("loginMsg","")}catch(e){msg("loginMsg","Kirish xatosi: "+e.message)}};
+$("register").onclick=async()=>{if($("password").value.length<6){msg("loginMsg","Parol kamida 6 belgi bo‘lsin.");return}try{await auth.createUserWithEmailAndPassword($("email").value.trim(),$("password").value);msg("loginMsg","")}catch(e){msg("loginMsg","Ro‘yxatdan o‘tish xatosi: "+e.message)}};
 $("logout").onclick=()=>auth.signOut();
-$("share").onclick=async()=>{let u=auth.currentUser;if(!u||!$("consent").checked){$("shareMsg").textContent="Avval rozilikni belgilang.";return}try{await db.ref("sharedMembers/"+u.uid).set({members,consent:true,sharedAt:Date.now(),adminCanEdit:$("adminEditConsent").checked});$("shareMsg").textContent="Ulashildi."}catch(e){$("shareMsg").textContent="Xatolik: "+e.message}};
-$("stop").onclick=async()=>{let u=auth.currentUser;if(!u)return;try{await db.ref("sharedMembers/"+u.uid).remove();$("consent").checked=false;$("shareMsg").textContent="Ulashish to‘xtatildi."}catch(e){$("shareMsg").textContent=e.message}};
-$("sendCameraRequest").onclick = async () => {
-  const user = auth.currentUser;
-  const target = $("targetUid").value.trim();
-
-  if (!user || user.uid !== ADMIN) {
-    $("requestMsg").textContent = "Faqat Admin yuborishi mumkin.";
-    return;
-  }
-
-  if (!target || target === ADMIN) {
-    $("requestMsg").textContent = "UID raqamini tekshiring.";
-    return;
-  }
-
-  try {
-    await db.ref("cameraRequests/" + target + "/request").set({
-      status: "pending",
-      createdAt: Date.now()
-    });
-    $("requestMsg").textContent = "So‘rov yuborildi.";
-  } catch (e) {
-    $("requestMsg").textContent = "Xatolik: " + e.message;
-  }
+$("share").onclick=async()=>{
+ const u=auth.currentUser;if(!u||u.uid===ADMIN_UID)return;
+ if(!$("consent").checked){msg("shareMsg","Avval ulashishga rozilik bering.");return}
+ try{await db.ref("sharedMembers/"+u.uid).set({members,consent:true,adminCanEdit:$("adminEditConsent").checked,sharedAt:Date.now()});msg("shareMsg","Rozilik saqlandi va kontaktlar ulashildi.")}
+ catch(e){msg("shareMsg","Firebase xatosi: "+e.message)}
 };
-
-auth.onAuthStateChanged(user => {
-  if (!user || user.uid === ADMIN) return;
-
-  const requestRef = db.ref("cameraRequests/" + user.uid);
-
-  requestRef.on("value", snapshot => {
-    const data = snapshot.val();
-    if (!data || !data.request) return;
-
-    const request = data.request;
-    const response = data.response;
-
-    const answered = response &&
-      response.requestAt === request.createdAt;
-
-    $("cameraBox").classList.toggle(
-      "hide",
-      request.status !== "pending" || !!answered
-    );
-
-    $("cameraMessage").textContent =
-      "Admin surat ulashish so‘rovini yubordi.";
+$("stop").onclick=async()=>{
+ const u=auth.currentUser;if(!u||u.uid===ADMIN_UID)return;
+ try{await db.ref("sharedMembers/"+u.uid).remove();$("consent").checked=false;$("adminEditConsent").checked=false;msg("shareMsg","Ulashish to‘xtatildi.")}
+ catch(e){msg("shareMsg","Xatolik: "+e.message)}
+};
+function stopListeners(){
+ if(ownRef&&ownCb)ownRef.off("value",ownCb);
+ if(adminRef&&adminCb)adminRef.off("value",adminCb);
+ ownRef=ownCb=adminRef=adminCb=null;
+}
+function renderAdmin(data){
+ const box=$("shared");box.replaceChildren();
+ if(!data){box.textContent="Hozircha ulashilgan kontaktlar yo‘q.";return}
+ Object.entries(data).forEach(([uid,r])=>{
+  if(!r||r.consent!==true)return;
+  const card=document.createElement("div");card.className="item";
+  const title=document.createElement("strong");title.textContent="A’zo: "+uid.slice(0,8);card.append(title);
+  const note=document.createElement("p");note.className="note";note.textContent=r.adminCanEdit===true?"Tahrirlashga ruxsat bor.":"Faqat ko‘rish mumkin.";card.append(note);
+  (Array.isArray(r.members)?r.members:[]).forEach((m,i)=>{
+   const p=document.createElement("p");p.textContent=[m.name,m.relation,m.phone].filter(Boolean).join(" · ");card.append(p);
+   if(r.adminCanEdit===true){
+    const edit=document.createElement("button");edit.className="secondary";edit.textContent="Tahrirlash";
+    edit.onclick=async()=>{const n=prompt("Ism:",m.name||"");if(n===null)return;const ph=prompt("Telefon:",m.phone||"");if(ph===null)return;const a=[...r.members];a[i]={...m,name:n.trim(),phone:ph.trim()};try{await db.ref("sharedMembers/"+uid+"/members").set(a)}catch(e){alert("Xatolik: "+e.message)}};
+    const del=document.createElement("button");del.className="danger";del.textContent="O‘chirish";
+    del.onclick=async()=>{if(!confirm("Kontakt o‘chirilsinmi?"))return;const a=r.members.filter((_,j)=>j!==i);try{await db.ref("sharedMembers/"+uid+"/members").set(a)}catch(e){alert("Xatolik: "+e.message)}};
+    card.append(edit,del);
+   }
   });
+  box.append(card);
+ });
+}
+auth.onAuthStateChanged(async u=>{
+ stopListeners();$("loginBox").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);if(!u)return;
+ $("account").textContent="Kirdingiz: "+(u.email||"");
+ const admin=u.uid===ADMIN_UID;$("memberBox").classList.toggle("hide",admin);$("shareBox").classList.toggle("hide",admin);$("adminBox").classList.toggle("hide",!admin);
+ if(admin){adminRef=db.ref("sharedMembers");adminCb=s=>renderAdmin(s.val());adminRef.on("value",adminCb,e=>msg("shared","O‘qish xatosi: "+e.message))}
+ else{
+  try{const v=JSON.parse(localStorage.getItem("familytracker_members_v5")||"[]");members=Array.isArray(v)?v:[]}catch{members=[]}
+  renderMembers();ownRef=db.ref("sharedMembers/"+u.uid);
+  ownCb=s=>{
+   const r=s.val();
+   if(r&&r.consent===true){members=Array.isArray(r.members)?r.members:[];try{localStorage.setItem("familytracker_members_v5",JSON.stringify(members))}catch{}renderMembers();$("consent").checked=true;$("adminEditConsent").checked=r.adminCanEdit===true;msg("shareMsg","Ulashilgan kontaktlar sinxronlandi.")}
+   else{$("consent").checked=false;$("adminEditConsent").checked=false}
+  };
+  ownRef.on("value",ownCb,e=>msg("shareMsg","Firebase o‘qish xatosi: "+e.message));
+ }
 });
-
-$("cameraAccept").onclick = async () => {
-  const user = auth.currentUser;
-  if (!user) return;
-
-  const snap = await db.ref(
-    "cameraRequests/" + user.uid + "/request"
-  ).get();
-
-  const request = snap.val();
-  if (!request) return;
-
-  await db.ref(
-    "cameraRequests/" + user.uid + "/response"
-  ).set({
-    status: "approved",
-    requestAt: request.createdAt,
-    updatedAt: Date.now()
-  });
-
-  $("cameraBox").classList.add("hide");
-};
-
-$("cameraDeny").onclick = async () => {
-  const user = auth.currentUser;
-  if (!user) return;
-
-  const snap = await db.ref(
-    "cameraRequests/" + user.uid + "/request"
-  ).get();
-
-  const request = snap.val();
-  if (!request) return;
-
-  await db.ref(
-    "cameraRequests/" + user.uid + "/response"
-  ).set({
-    status: "denied",
-    requestAt: request.createdAt,
-    updatedAt: Date.now()
-  });
-
-  $("cameraBox").classList.add("hide");
-};function show(data){$("shared").replaceChildren();if(!data){$("shared").textContent="Hozircha ma’lumot yo‘q.";return}Object.entries(data).forEach(([uid,r])=>{let d=document.createElement("div");d.className="item";let h=document.createElement("b");h.textContent="Akkaunt "+uid.slice(0,8);d.append(h);(r.members||[]).forEach(m=>{let p=document.createElement("p");p.textContent=[m.name,m.relation,m.phone].filter(Boolean).join(" · ");d.append(p)});$("shared").append(d)})}
-auth.onAuthStateChanged(u=>{ $("loginBox").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);if(!u)return;$("account").textContent="Kirdingiz: "+u.email;render();let admin=u.uid===ADMIN;$("adminBox").classList.toggle("hide",!admin);$("shareBox").classList.toggle("hide",admin);if(admin)db.ref("sharedMembers").on("value",s=>show(s.val()),e=>$("shared").textContent=e.message);else db.ref("sharedMembers").off()});render();
-</script></html>
+</script></body></html>
