@@ -1,32 +1,126 @@
 <!doctype html>
 <html lang="uz">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FamilyTracker 5.0</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FamilyTracker</title>
 <style>
-*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#f2f7f7;color:#20323a;margin:0;padding:16px}
-header,section{max-width:650px;margin:12px auto;background:white;padding:18px;border-radius:16px}
-header{background:#087f75;color:white}h2{color:#087f75}
-input,select,button{font:inherit;width:100%;min-height:46px;padding:11px;margin:6px 0;border:1px solid #cbd7d9;border-radius:10px}
-input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
-button{background:#087f75;color:white;border:0;font-weight:650}button.secondary{background:#e8f1f1;color:#164a47}button.danger{background:#a93636}
-.hide{display:none!important}.note{font-size:14px;color:#53676d;line-height:1.5}.item{border:1px solid #d8e1e2;border-radius:12px;padding:12px;margin:10px 0}.status{padding:10px;border-radius:10px;background:#eef6f4;white-space:pre-wrap}.consent{padding:12px;background:#f5f6ef;border-radius:10px;margin:10px 0}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+:root{--bg:#f2f7f7;--card:#fff;--text:#20323a;--muted:#53676d;--brand:#087f75;--brand-ink:#fff;--line:#cbd7d9;--soft:#e8f1f1;--soft-ink:#164a47;--danger:#a93636;--panel:#f5f6ef;--status:#eef6f4;--focus:#0a58ca;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a1c;--card:#172427;--text:#e4eeee;--muted:#a3b8bb;--brand:#3cc2b4;--brand-ink:#04211e;--line:#34484c;--soft:#243a3d;--soft-ink:#c4e6e2;--panel:#1d2c2f;--status:#1d3033;--focus:#7cc4ff}}
+*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:16px}
+header,section{max-width:650px;margin:12px auto;background:var(--card);padding:18px;border-radius:16px}
+header{background:var(--brand);color:var(--brand-ink)}
+header h1{margin:0 0 4px;font-size:1.6rem}
+header p{margin:0}
+h2{color:var(--brand);margin:0 0 8px;font-size:1.25rem}
+label{display:block;font-weight:600;margin-top:8px}
+input,select,button{font:inherit;width:100%;min-height:46px;padding:11px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+input[type=checkbox]{width:22px;min-height:22px;margin:2px 0 0;flex:none}
+button{background:var(--brand);color:var(--brand-ink);border:0;font-weight:650;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--soft-ink)}
+button.danger{background:var(--danger);color:#fff}
+button.link{background:none;color:var(--brand);width:auto;min-height:40px;padding:6px 0;font-weight:500;text-decoration:underline}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hide{display:none!important}
+.note{font-size:14px;color:var(--muted);line-height:1.5;margin:6px 0}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.item p{margin:4px 0}
+.status{padding:10px;border-radius:10px;background:var(--status);white-space:pre-wrap;margin:8px 0}
+.status:empty{display:none}
+.consent{padding:12px;background:var(--panel);border-radius:10px;margin:10px 0}
+.consent label{display:flex;align-items:flex-start;gap:10px;font-weight:400;margin:0}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar p{margin:0}
+.bar button{width:auto;padding:0 18px;margin:0}
+.err{color:var(--danger);min-height:1.2em}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,420px);background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin-top:0}
 </style>
-</head><body>
-<header><h1>💚 FamilyTracker</h1>Oilaviy kontaktlar — faqat rozilik asosida</header>
-<section id="loginBox"><h2>Akkauntga kirish</h2><p class="note">Har bir oila a’zosi o‘z akkauntidan foydalanadi. Parolingizni hech kimga bermang.</p>
-<label for="email">Email</label><input id="email" type="email"><label for="password">Parol</label><input id="password" type="password">
-<div class="row"><button id="login">Kirish</button><button id="register" class="secondary">Ro‘yxatdan o‘tish</button></div><p id="loginMsg" class="status" aria-live="polite"></p></section>
-<section id="app" class="hide"><p id="account" class="note"></p><button id="logout" class="secondary">Chiqish</button>
-<div id="memberBox"><h2>Oila a’zolari</h2><label for="name">Ism</label><input id="name"><label for="relation">Qarindoshlik</label>
-<select id="relation"><option value="">Tanlang</option><option>Ota</option><option>Ona</option><option>Farzand</option><option>Aka / uka</option><option>Opa / singil</option><option>Boshqa</option></select>
-<label for="phone">Telefon raqami</label><input id="phone" type="tel"><button id="add">Kontakt qo‘shish</button><div id="members"></div></div>
-<div id="shareBox"><h2>Ma’lumot ulashish</h2><p class="note">Faqat o‘zingiz qo‘shgan kontaktlar ulashiladi. Joylashuv, kamera va mikrofon ma’lumotlari yig‘ilmaydi.</p>
-<div class="consent"><label><input id="consent" type="checkbox"> Kontaktlarimni Admin bilan ulashishga roziman.</label></div>
-<div class="consent"><label><input id="adminEditConsent" type="checkbox"> Admin kontaktlarimni tahrirlashi yoki o‘chirishi mumkin.</label></div>
-<button id="share">Rozilikni saqlash va ulashish</button><button id="stop" class="secondary">Ulashishni to‘xtatish</button><p id="shareMsg" class="status" aria-live="polite"></p></div>
-<div id="adminBox" class="hide"><h2>Admin — ulashilgan kontaktlar</h2><p class="note">Faqat rozilik berilgan kontaktlar ko‘rsatiladi. Tahrirlash uchun egasining alohida ruxsati kerak.</p><div id="shared"></div></div>
+</head>
+<body>
+<noscript><section>Sayt ishlashi uchun JavaScript yoqilgan bo‘lishi kerak.</section></noscript>
+<header><h1>💚 FamilyTracker</h1><p>Oilaviy kontaktlar — faqat rozilik asosida</p></header>
+
+<section id="loginBox">
+<h2>Akkauntga kirish</h2>
+<p class="note">Har bir oila a’zosi o‘z akkauntidan foydalanadi. Parolingizni hech kimga bermang. Yangi akkaunt uchun parol kamida 8 belgi bo‘lsin.</p>
+<form id="loginForm" novalidate>
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" inputmode="email">
+<label for="password">Parol</label><input id="password" type="password" autocomplete="current-password">
+<div class="row"><button id="login" type="submit">Kirish</button><button id="register" type="button" class="secondary">Ro‘yxatdan o‘tish</button></div>
+<button id="forgot" type="button" class="link">Parolni unutdim</button>
+</form>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+<h2 style="font-size:1.05rem">Telefon raqami bilan kirish</h2>
+<label for="phoneLogin">Telefon raqami</label>
+<input id="phoneLogin" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel">
+<button id="sendCode" type="button" class="secondary">SMS kod yuborish</button>
+<div id="codeBox" class="hide">
+<label for="smsCode">SMS kod</label>
+<input id="smsCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+<button id="confirmCode" type="button">Kodni tasdiqlash</button>
+</div>
+<div id="recaptcha"></div>
+<p id="loginMsg" class="status" aria-live="polite"></p>
 </section>
+
+<section id="app" class="hide">
+<div class="bar"><p id="account" class="note"></p><button id="logout" class="secondary">Chiqish</button></div>
+
+<div id="verifyBox" class="consent hide">
+<strong>Emailni tasdiqlang</strong>
+<p id="verifyText" class="note"></p>
+<div class="row"><button id="resend" class="secondary">Xatni qayta yuborish</button><button id="recheck">Tasdiqladim</button></div>
+<p id="verifyMsg" class="status" aria-live="polite"></p>
+</div>
+
+<div id="memberBox"><h2>Oila a’zolari</h2>
+<label for="name">Ism</label><input id="name" maxlength="60" autocomplete="off">
+<label for="relation">Qarindoshlik</label><select id="relation"></select>
+<label for="phone">Telefon raqami</label><input id="phone" type="tel" maxlength="20" placeholder="+998 90 123 45 67" autocomplete="off">
+<button id="add">Kontakt qo‘shish</button>
+<p id="addMsg" class="status" aria-live="polite"></p>
+<div id="members"></div></div>
+
+<div id="shareBox"><h2>Ma’lumot ulashish</h2>
+<p class="note">Faqat o‘zingiz qo‘shgan kontaktlar va emailingiz (yoki telefon raqamingiz) Admin bilan ulashiladi. Kamera va mikrofon ma’lumotlari yig‘ilmaydi. Joylashuv faqat alohida yoqsangiz ulashiladi (pastda).</p>
+<div class="consent"><label><input id="consent" type="checkbox"><span>Kontaktlarimni Admin bilan ulashishga roziman.</span></label></div>
+<div class="consent"><label><input id="adminEditConsent" type="checkbox"><span>Admin kontaktlarimni tahrirlashi yoki o‘chirishi mumkin (ixtiyoriy).</span></label></div>
+<p id="shareState" class="note" aria-live="polite"></p>
+<button id="share">Rozilikni saqlash va ulashish</button>
+<button id="stop" class="secondary">Ulashishni to‘xtatish</button>
+<p id="shareMsg" class="status" aria-live="polite"></p></div>
+
+<div id="locBox"><h2>Joylashuvni ulashish</h2>
+<p class="note">Joylashuvingiz faqat siz o‘zingiz yoqsangiz va faqat Admin bilan ulashiladi. Sayt ochiq turganda yangilanadi. “To‘xtatish” ni bossangiz yoki sahifani yopsangiz, joylashuvingiz Admin ro‘yxatidan o‘chadi. Telefondagi boshqa ma’lumotlar (xabarlar, fayllar, kontaktlar) olinmaydi.</p>
+<div class="consent"><label><input id="locConsent" type="checkbox"><span>Joylashuvimni Admin bilan ulashishga roziman.</span></label></div>
+<button id="locStart">Ulashishni boshlash</button>
+<button id="locStop" class="secondary">To‘xtatish</button>
+<p id="locMsg" class="status" aria-live="polite"></p></div>
+
+<div id="adminBox" class="hide"><h2>Admin — ulashilgan kontaktlar</h2>
+<p class="note">Faqat rozilik berilgan kontaktlar ko‘rsatiladi. Tahrirlash tugmalari faqat egasi alohida ruxsat bergan bo‘lsa chiqadi.</p>
+<p id="adminCount" class="note"></p>
+<label for="q">Qidirish</label><input id="q" type="search" placeholder="Email, ism yoki raqam" autocomplete="off">
+<p id="adminMsg" class="status" aria-live="polite"></p>
+<div id="shared"></div>
+<h2 style="margin-top:18px">Joylashuvlar</h2>
+<div id="locs"></div></div>
+
+<div id="accountBox"><h2>Akkaunt</h2>
+<p class="note">Akkauntni o‘chirsangiz, ulashilgan kontaktlaringiz ham o‘chadi.</p>
+<button id="deleteAcc" class="danger">Akkauntni o‘chirish</button>
+<p id="accMsg" class="status" aria-live="polite"></p></div>
+</section>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><form id="dlgForm"></form></dialog>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -40,88 +134,248 @@ const firebaseConfig={
  messagingSenderId:"943744653206",
  appId:"1:943744653206:web:d1e31b18c58d263e2e2fb7"
 };
+// Admin UID ochiq bo‘lishi xavfli emas: haqiqiy himoya Realtime Database qoidalarida.
 const ADMIN_UID="xRtR6BEAF9Y91vCUr7Yr0gNOY4r2";
+const RELATIONS=["Ota","Ona","Farzand","Aka / uka","Opa / singil","Boshqa"];
+const MAX_MEMBERS=50;
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database(),$=id=>document.getElementById(id);
-let members=[],ownRef=null,ownCb=null,adminRef=null,adminCb=null;
+auth.languageCode="uz";
+
+let members=[],shared=null,ownLoaded=false,adminData=null;
+let ownRef=null,ownCb=null,adminRef=null,adminCb=null;
+let locWatch=null,locRef=null,lastLocWrite=0,locsRef=null,locsCb=null,locsData=null;
+
+/* ---------- yordamchi funksiyalar ---------- */
 function msg(id,s){$(id).textContent=s||""}
+const isVerified=u=>!!u&&(u.emailVerified||!!u.phoneNumber);
+async function run(btn,fn){btn.disabled=true;try{await fn()}finally{btn.disabled=false}}
+
+const ERR={
+ "auth/invalid-email":"Email noto‘g‘ri yozilgan.",
+ "auth/missing-password":"Parolni kiriting.",
+ "auth/invalid-credential":"Email yoki parol noto‘g‘ri.",
+ "auth/invalid-login-credentials":"Email yoki parol noto‘g‘ri.",
+ "auth/user-not-found":"Email yoki parol noto‘g‘ri.",
+ "auth/wrong-password":"Email yoki parol noto‘g‘ri.",
+ "auth/email-already-in-use":"Bu email bilan akkaunt allaqachon bor. “Kirish” tugmasini bosing.",
+ "auth/weak-password":"Parol juda oddiy. Kamida 8 belgi, harf va raqam ishlating.",
+ "auth/too-many-requests":"Juda ko‘p urinish bo‘ldi. Birozdan keyin qayta urining.",
+ "auth/network-request-failed":"Internet aloqasi yo‘q.",
+ "auth/requires-recent-login":"Xavfsizlik uchun chiqib, qayta kiring va yana urining.",
+ "auth/user-disabled":"Bu akkaunt o‘chirib qo‘yilgan.",
+ "auth/invalid-phone-number":"Telefon raqami noto‘g‘ri.",
+ "auth/invalid-verification-code":"Kod noto‘g‘ri.",
+ "auth/code-expired":"Kod eskirgan. Yangisini so‘rang.",
+ "auth/quota-exceeded":"SMS limiti tugagan. Keyinroq urinib ko‘ring.",
+ "auth/captcha-check-failed":"Tekshiruv o‘tmadi. Sahifani yangilab, qayta urining.",
+ "auth/operation-not-allowed":"Telefon orqali kirish hali yoqilmagan."
+};
+function errText(e){
+ const c=(e&&e.code)||"",t=String((e&&e.message)||"");
+ if(ERR[c])return ERR[c];
+ if(/permission[_ ]denied/i.test(c+" "+t))return "Ruxsat yo‘q. Emailingiz tasdiqlanganini tekshiring yoki administrator bilan bog‘laning.";
+ return "Xatolik yuz berdi. Qayta urinib ko‘ring.";
+}
+
+const checkName=v=>!v?"Ism kiriting.":v.length>60?"Ism 60 belgidan oshmasin.":"";
+const checkPhone=v=>{
+ if(!v)return "Telefon raqamini kiriting.";
+ if(v.length>20||!/^\+?[0-9][0-9\s\-()]*$/.test(v)||v.replace(/\D/g,"").length<7)return "Telefon raqami noto‘g‘ri. Masalan: +998 90 123 45 67";
+ return "";
+};
+
+function toArr(x){
+ const a=Array.isArray(x)?x:(x&&typeof x==="object"?Object.values(x):[]);
+ return a.filter(m=>m&&typeof m.name==="string").map(m=>({
+  name:m.name,
+  relation:typeof m.relation==="string"?m.relation:"",
+  phone:typeof m.phone==="string"?m.phone:""
+ }));
+}
+
+/* Kontaktlar har bir akkaunt uchun alohida kalitda saqlanadi */
+const lsKey=uid=>"familytracker_members_v6_"+uid;
+function lsRead(uid){try{return toArr(JSON.parse(localStorage.getItem(lsKey(uid))||"[]"))}catch{return[]}}
+function lsWrite(uid){try{localStorage.setItem(lsKey(uid),JSON.stringify(members))}catch{}}
+
+/* ---------- dialog (alert/confirm/prompt o‘rniga) ---------- */
+function openDialog({title,text,fields=[],ok="Tasdiqlash",danger=false}){
+ return new Promise(resolve=>{
+  const dlg=$("dlg"),form=$("dlgForm");
+  form.replaceChildren();
+  const h=document.createElement("h2");h.id="dlgTitle";h.textContent=title;form.append(h);
+  if(text){const p=document.createElement("p");p.className="note";p.textContent=text;form.append(p)}
+  const inputs={};
+  fields.forEach(f=>{
+   const l=document.createElement("label");l.htmlFor="dlg_"+f.key;l.textContent=f.label;
+   let i;
+   if(f.options){
+    i=document.createElement("select");
+    const list=[""].concat(f.options);
+    if(f.value&&!f.options.includes(f.value))list.push(f.value);
+    list.forEach(o=>{const op=document.createElement("option");op.value=o;op.textContent=o||"Tanlang";i.append(op)});
+   }else{
+    i=document.createElement("input");i.type=f.type||"text";i.maxLength=f.max||100;
+   }
+   i.id="dlg_"+f.key;i.value=f.value||"";
+   form.append(l,i);inputs[f.key]=i;
+  });
+  const err=document.createElement("p");err.className="note err";err.setAttribute("role","alert");form.append(err);
+  const row=document.createElement("div");row.className="row";
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Bekor qilish";
+  const okb=document.createElement("button");okb.type="submit";okb.textContent=ok;if(danger)okb.className="danger";
+  row.append(cancel,okb);form.append(row);
+  let done=false;
+  const finish=v=>{if(done)return;done=true;dlg.close();resolve(v)};
+  cancel.onclick=()=>finish(null);
+  dlg.oncancel=e=>{e.preventDefault();finish(null)};
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const vals={};for(const k in inputs)vals[k]=inputs[k].value.trim();
+   const bad=fields.find(f=>f.validate&&f.validate(vals[f.key]));
+   if(bad){err.textContent=bad.validate(vals[bad.key]);inputs[bad.key].focus();return}
+   finish(vals);
+  };
+  dlg.showModal();
+  (Object.values(inputs)[0]||okb).focus();
+ });
+}
+
+/* ---------- kontakt kartasi ---------- */
+function contactEl(m,actions=[]){
+ const d=document.createElement("div");d.className="item";
+ const n=document.createElement("strong");n.textContent=m.name;d.append(n);
+ if(m.relation){const r=document.createElement("span");r.className="note";r.textContent=" · "+m.relation;d.append(r)}
+ if(m.phone){
+  const p=document.createElement("p"),a=document.createElement("a");
+  a.href="tel:"+m.phone.replace(/[^\d+]/g,"");a.textContent=m.phone;p.append(a);d.append(p);
+ }
+ if(actions.length){
+  const row=document.createElement("div");row.className="row";
+  actions.forEach(([label,cls,fn])=>{
+   const b=document.createElement("button");b.className=cls;b.textContent=label;b.onclick=()=>run(b,fn);row.append(b);
+  });
+  d.append(row);
+ }
+ return d;
+}
+
+/* ---------- oddiy a’zo: kontaktlar ---------- */
+(function(){
+ const sel=$("relation");
+ [""].concat(RELATIONS).forEach(o=>{const op=document.createElement("option");op.value=o;op.textContent=o||"Tanlang";sel.append(op)});
+})();
+
 function renderMembers(){
  const box=$("members");box.replaceChildren();
- members.forEach((m,i)=>{
-  const d=document.createElement("div");d.className="item";
-  const p=document.createElement("p");p.textContent=[m.name,m.relation,m.phone].filter(Boolean).join(" · ");
-  const b=document.createElement("button");b.className="danger";b.textContent="O‘chirish";
-  b.onclick=async()=>{members.splice(i,1);renderMembers();await saveMembers()};
-  d.append(p,b);box.append(d);
- });
+ if(!members.length){
+  const p=document.createElement("p");p.className="note";p.textContent="Hali kontakt yo‘q. Yuqoridagi forma orqali qo‘shing.";box.append(p);return;
+ }
+ members.forEach(m=>box.append(contactEl(m,[["O‘chirish","danger",async()=>{
+  const ok=await openDialog({title:"Kontakt o‘chirilsinmi?",text:m.name+" ro‘yxatdan olib tashlanadi."+(shared?" Admin ro‘yxatidan ham o‘chadi.":""),ok:"O‘chirish",danger:true});
+  if(!ok)return;
+  const j=members.indexOf(m);if(j>-1)members.splice(j,1);
+  renderMembers();await saveMembers();
+ }]])));
 }
+
 async function saveMembers(){
- try{localStorage.setItem("familytracker_members_v5",JSON.stringify(members))}catch{}
  const u=auth.currentUser;if(!u||u.uid===ADMIN_UID)return;
- try{
-  const s=await db.ref("sharedMembers/"+u.uid).get(),r=s.val();
-  if(r&&r.consent===true)await db.ref("sharedMembers/"+u.uid+"/members").set(members);
- }catch(e){msg("shareMsg","Saqlash xatosi: "+e.message)}
+ lsWrite(u.uid);
+ if(ownLoaded&&shared&&shared.consent===true){
+  try{await db.ref("sharedMembers/"+u.uid+"/members").set(members)}
+  catch(e){msg("shareMsg",errText(e))}
+ }
 }
-$("add").onclick=async()=>{
- const name=$("name").value.trim();if(!name){alert("Ism kiriting.");return}
- members.push({name,relation:$("relation").value,phone:$("phone").value.trim()});
- $("name").value="";$("phone").value="";$("relation").value="";renderMembers();await saveMembers();
-};
-$("login").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);msg("loginMsg","")}catch(e){msg("loginMsg","Kirish xatosi: "+e.message)}};
-$("register").onclick=async()=>{if($("password").value.length<6){msg("loginMsg","Parol kamida 6 belgi bo‘lsin.");return}try{await auth.createUserWithEmailAndPassword($("email").value.trim(),$("password").value);msg("loginMsg","")}catch(e){msg("loginMsg","Ro‘yxatdan o‘tish xatosi: "+e.message)}};
-$("logout").onclick=()=>auth.signOut();
-$("share").onclick=async()=>{
- const u=auth.currentUser;if(!u||u.uid===ADMIN_UID)return;
- if(!$("consent").checked){msg("shareMsg","Avval ulashishga rozilik bering.");return}
- try{await db.ref("sharedMembers/"+u.uid).set({members,consent:true,adminCanEdit:$("adminEditConsent").checked,sharedAt:Date.now()});msg("shareMsg","Rozilik saqlandi va kontaktlar ulashildi.")}
- catch(e){msg("shareMsg","Firebase xatosi: "+e.message)}
-};
-$("stop").onclick=async()=>{
- const u=auth.currentUser;if(!u||u.uid===ADMIN_UID)return;
- try{await db.ref("sharedMembers/"+u.uid).remove();$("consent").checked=false;$("adminEditConsent").checked=false;msg("shareMsg","Ulashish to‘xtatildi.")}
- catch(e){msg("shareMsg","Xatolik: "+e.message)}
-};
-function stopListeners(){
- if(ownRef&&ownCb)ownRef.off("value",ownCb);
- if(adminRef&&adminCb)adminRef.off("value",adminCb);
- ownRef=ownCb=adminRef=adminCb=null;
-}
-function renderAdmin(data){
- const box=$("shared");box.replaceChildren();
- if(!data){box.textContent="Hozircha ulashilgan kontaktlar yo‘q.";return}
- Object.entries(data).forEach(([uid,r])=>{
-  if(!r||r.consent!==true)return;
-  const card=document.createElement("div");card.className="item";
-  const title=document.createElement("strong");title.textContent="A’zo: "+uid.slice(0,8);card.append(title);
-  const note=document.createElement("p");note.className="note";note.textContent=r.adminCanEdit===true?"Tahrirlashga ruxsat bor.":"Faqat ko‘rish mumkin.";card.append(note);
-  (Array.isArray(r.members)?r.members:[]).forEach((m,i)=>{
-   const p=document.createElement("p");p.textContent=[m.name,m.relation,m.phone].filter(Boolean).join(" · ");card.append(p);
-   if(r.adminCanEdit===true){
-    const edit=document.createElement("button");edit.className="secondary";edit.textContent="Tahrirlash";
-    edit.onclick=async()=>{const n=prompt("Ism:",m.name||"");if(n===null)return;const ph=prompt("Telefon:",m.phone||"");if(ph===null)return;const a=[...r.members];a[i]={...m,name:n.trim(),phone:ph.trim()};try{await db.ref("sharedMembers/"+uid+"/members").set(a)}catch(e){alert("Xatolik: "+e.message)}};
-    const del=document.createElement("button");del.className="danger";del.textContent="O‘chirish";
-    del.onclick=async()=>{if(!confirm("Kontakt o‘chirilsinmi?"))return;const a=r.members.filter((_,j)=>j!==i);try{await db.ref("sharedMembers/"+uid+"/members").set(a)}catch(e){alert("Xatolik: "+e.message)}};
-    card.append(edit,del);
-   }
-  });
-  box.append(card);
+
+$("add").onclick=()=>run($("add"),async()=>{
+ const name=$("name").value.trim(),phone=$("phone").value.trim(),relation=$("relation").value;
+ const err=checkName(name)||checkPhone(phone);
+ if(err){msg("addMsg",err);return}
+ if(members.length>=MAX_MEMBERS){msg("addMsg","Ko‘pi bilan "+MAX_MEMBERS+" ta kontakt qo‘shish mumkin.");return}
+ members.push({name,relation,phone});
+ $("name").value="";$("phone").value="";$("relation").value="";msg("addMsg","");
+ renderMembers();await saveMembers();
+});
+
+/* ---------- kirish, ro‘yxatdan o‘tish, parolni tiklash ---------- */
+$("loginForm").onsubmit=e=>{
+ e.preventDefault();
+ run($("login"),async()=>{
+  try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);msg("loginMsg","")}
+  catch(err){msg("loginMsg",errText(err))}
  });
-}
-auth.onAuthStateChanged(async u=>{
- stopListeners();$("loginBox").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);if(!u)return;
- $("account").textContent="Kirdingiz: "+(u.email||"");
- const admin=u.uid===ADMIN_UID;$("memberBox").classList.toggle("hide",admin);$("shareBox").classList.toggle("hide",admin);$("adminBox").classList.toggle("hide",!admin);
- if(admin){adminRef=db.ref("sharedMembers");adminCb=s=>renderAdmin(s.val());adminRef.on("value",adminCb,e=>msg("shared","O‘qish xatosi: "+e.message))}
- else{
-  try{const v=JSON.parse(localStorage.getItem("familytracker_members_v5")||"[]");members=Array.isArray(v)?v:[]}catch{members=[]}
-  renderMembers();ownRef=db.ref("sharedMembers/"+u.uid);
-  ownCb=s=>{
-   const r=s.val();
-   if(r&&r.consent===true){members=Array.isArray(r.members)?r.members:[];try{localStorage.setItem("familytracker_members_v5",JSON.stringify(members))}catch{}renderMembers();$("consent").checked=true;$("adminEditConsent").checked=r.adminCanEdit===true;msg("shareMsg","Ulashilgan kontaktlar sinxronlandi.")}
-   else{$("consent").checked=false;$("adminEditConsent").checked=false}
-  };
-  ownRef.on("value",ownCb,e=>msg("shareMsg","Firebase o‘qish xatosi: "+e.message));
+};
+$("register").onclick=()=>run($("register"),async()=>{
+ const email=$("email").value.trim(),pw=$("password").value;
+ if(!email){msg("loginMsg","Emailni kiriting.");return}
+ if(pw.length<8){msg("loginMsg","Yangi akkaunt uchun parol kamida 8 belgi bo‘lsin.");return}
+ try{
+  const c=await auth.createUserWithEmailAndPassword(email,pw);msg("loginMsg","");
+  try{await c.user.sendEmailVerification();msg("verifyMsg","Tasdiqlash xati yuborildi. Spam papkasini ham tekshiring.")}
+  catch(e){msg("verifyMsg",errText(e))}
+ }catch(e){msg("loginMsg",errText(e))}
+});
+$("forgot").onclick=()=>run($("forgot"),async()=>{
+ const email=$("email").value.trim();
+ if(!email){msg("loginMsg","Parolni tiklash uchun avval emailni yozing.");return}
+ try{await auth.sendPasswordResetEmail(email)}
+ catch(e){if(e.code!=="auth/user-not-found"){msg("loginMsg",errText(e));return}}
+ msg("loginMsg","Agar bu email bilan akkaunt bo‘lsa, parolni tiklash xati yuborildi.");
+});
+/* ---------- telefon raqami bilan kirish ---------- */
+let confirmation=null;
+const normPhone=v=>{const d=v.replace(/[^\d+]/g,"");return d.startsWith("+")?d:(d?"+"+d:"")};
+$("sendCode").onclick=()=>run($("sendCode"),async()=>{
+ const ph=normPhone($("phoneLogin").value.trim());
+ if(!/^\+\d{9,15}$/.test(ph)){msg("loginMsg","Telefon raqamini xalqaro formatda yozing. Masalan: +998 90 123 45 67");return}
+ try{
+  if(!window.recaptchaVerifier)window.recaptchaVerifier=new firebase.auth.RecaptchaVerifier("recaptcha",{size:"invisible"});
+  confirmation=await auth.signInWithPhoneNumber(ph,window.recaptchaVerifier);
+  $("codeBox").classList.remove("hide");$("smsCode").focus();
+  msg("loginMsg","SMS kod yuborildi. Kodni kiriting.");
+ }catch(e){
+  msg("loginMsg",errText(e));
+  try{window.recaptchaVerifier.render().then(id=>grecaptcha.reset(id))}catch{}
  }
 });
-</script></body></html>
+$("confirmCode").onclick=()=>run($("confirmCode"),async()=>{
+ const c=$("smsCode").value.trim();
+ if(!confirmation){msg("loginMsg","Avval SMS kod so‘rang.");return}
+ if(!/^\d{6}$/.test(c)){msg("loginMsg","6 xonali kodni kiriting.");return}
+ try{await confirmation.confirm(c);msg("loginMsg","");$("smsCode").value="";$("codeBox").classList.add("hide");confirmation=null}
+ catch(e){msg("loginMsg",errText(e))}
+});
+$("logout").onclick=async()=>{await stopLoc();auth.signOut()};
+
+/* ---------- email tasdiqlash ---------- */
+function updateVerifyUI(){
+ const u=auth.currentUser;
+ const need=!!u&&u.uid!==ADMIN_UID&&!isVerified(u);locUI();
+ $("verifyBox").classList.toggle("hide",!need);
+ if(need)$("verifyText").textContent=u.email+" manzilidagi xatda havolani bosing. Tasdiqlamaguncha kontaktlarni ulasha olmaysiz, lekin ularni o‘zingiz uchun saqlashingiz mumkin.";
+ updateShareUI();
+}
+$("resend").onclick=()=>run($("resend"),async()=>{
+ const u=auth.currentUser;if(!u)return;
+ try{await u.sendEmailVerification();msg("verifyMsg","Xat qayta yuborildi. Spam papkasini ham tekshiring.")}
+ catch(e){msg("verifyMsg",errText(e))}
+});
+$("recheck").onclick=()=>run($("recheck"),async()=>{
+ const u=auth.currentUser;if(!u)return;
+ try{await u.reload();await u.getIdToken(true)}catch(e){msg("verifyMsg",errText(e));return}
+ if(auth.currentUser.emailVerified){msg("verifyMsg","");updateVerifyUI()}
+ else msg("verifyMsg","Email hali tasdiqlanmagan. Xatdagi havolani bosing, keyin qayta urining.");
+});
+
+/* ---------- ulashish ---------- */
+function updateShareUI(){
+ const u=auth.currentUser;if(!u||u.uid===ADMIN_UID)return;
+ $("adminEditConsent").disabled=!$("consent").checked;
+ if(!$("consent").checked)$("adminEditConsent").checked=false;
+ $("share").disabled=!isVerified(u)||!ownLoaded;
+ $("stop").disabled=!shared;
+ $("shareState").textContent=!ownLoaded?"Holat tekshirilmoqda…":shared
+  ?(shared.adminCanEdit===true?"Holat: ulashilgan. Admin ko‘ra va tahrirlay oladi.":"Hol
